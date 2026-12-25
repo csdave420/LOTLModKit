@@ -16,7 +16,7 @@ const LAYERS = [["mods", "My mods", "Make, change and share"], ["data", "Game da
 function drawNav() {
   const cur = location.hash.slice(1).split("/")[0] || "mods"; const st = !S.game.found ? "Game not found yet" : linked() ? (S.link.world ? "Connected. World: " + S.link.world : "Connected to the game") : S.running ? "The game is running, but the helper doesn't answer" : "The game is not running";
   const todo = ready() ? 0 : 1;
-  fill(nav, h("div.sky", null, h("b", null, "LOTL Mod Kit"), h("div.where", { role: "status" }, h("span.sun", { class: linked() ? "on" : "" }), h("span", null, st))),
+  fill(nav, h("div.sky", null, h("b", null, "LOTL Mod Kit"), h("div.ver", null, S.version ? "Version " + S.version : ""), h("div.where", { role: "status" }, h("span.sun", { class: linked() ? "on" : "" }), h("span", null, st))),
     LAYERS.map(([id, name, sub]) => h("button.layer", { "aria-current": cur === id || (cur === "mod" && id === "mods") ? "page" : null, onclick: () => go(id) }, h("span", null, name, id === "setup" && todo ? h("span.badge", { title: "Something is left to do" }, "!") : ""), h("small", null, sub))));
 }
 
@@ -50,14 +50,15 @@ async function newMod() {
   }, "main"]]);
   if (id) go("mod/" + id);
 }
+const withVersion = (m) => m.id + (m.version ? " " + m.version : "");
 async function openZip(file) {
   if (!file) return; toast("Reading " + file.name);
   const r = await act(() => api("POST", "zip?name=" + encodeURIComponent(file.name), undefined, file)); if (!r) return;
   const p = r.plan; const again = p.mods.filter((m) => m.exists); const prog = p.mods.filter((m) => m.program);
   const ok = await dialog(p.loader ? "Install the mod loader?" : "Install this?", h("div.stack", null,
     p.loader ? h("p", null, "This zip holds UE4SS, the mod loader. Your own settings and mod list stay as they are.") : null,
-    p.mods.length ? h("p", null, "Mods: ", h("b", null, p.mods.map((m) => m.id).join(", "))) : null, p.paks.length ? h("p", null, "Asset files: ", h("b", null, p.paks.join(", "))) : null,
-    again.length ? h("p", null, `You already have ${again.map((m) => m.id).join(", ")}. The old version is moved to the folder ue4ss\\ModKitBackups, with the settings and files it saved.`) : null,
+    p.mods.length ? h("p", null, "Mods: ", h("b", null, p.mods.map(withVersion).join(", "))) : null, p.paks.length ? h("p", null, "Asset files: ", h("b", null, p.paks.join(", "))) : null,
+    again.length ? h("p", null, `You already have ${again.map((m) => withVersion({ id: m.id, version: m.have })).join(", ")}. The old version is moved to the folder ue4ss\\ModKitBackups, with the settings and files it saved.`) : null,
     prog.length || p.loader ? h("div.note.warn", null, h("p", null, `${p.loader ? "It" : prog.map((m) => m.id).join(", ")} contains program files, which can do anything on your PC. Only go on if you trust where the zip came from.`)) : null,
     p.skipped ? h("p.soft.small", null, `${p.skipped} other files in the zip are left out.`) : null), [["Cancel", false], ["Install", true, "main"]]);
   if (ok) await act(() => api("POST", "zip/" + r.id), S.running ? "Installed. Restart the game to load it" : "Installed");
@@ -77,7 +78,7 @@ function modStatus(m) {
 }
 function modRow(m) {
   return h("div.mod", null, h("button.sw", { role: "switch", "aria-checked": String(m.on), "aria-label": m.name, title: m.on ? "Turn off" : "Turn on", onclick: () => act(() => api("POST", `mods/${m.id}/on`, { on: !m.on }), S.running && !(m.kind === "tweaks" && !m.restart) ? `${m.name} is ${m.on ? "off" : "on"} after the game restarts` : `${m.name} is ${m.on ? "off" : "on"}`) }),
-    h("div", { class: m.on ? "" : "off" }, h("h3", null, m.name, m.version || m.author ? h("span.soft", null, `  ${m.version || ""}${m.author ? " by " + m.author : ""}`) : ""), h("div.soft.small", null, modStatus(m))),
+    h("div", { class: m.on ? "" : "off" }, h("h3", null, m.name, m.version || m.author ? h("span.soft", null, "  " + [m.version ? "Version " + m.version : "", m.author ? "by " + m.author : ""].filter(Boolean).join(" ")) : ""), h("div.soft.small", null, modStatus(m))),
     h("div.row", null, m.old ? h("button.b", { title: "Gives this mod the newest lotl.lua", onclick: () => act(() => api("POST", `mods/${m.id}/helper`), "Updated") }, "Update commands") : null,
       m.ours ? h("button.b", { onclick: () => go("mod/" + m.id) }, m.kind === "tweaks" ? "Change values" : "Edit script") : null, m.ours ? h("a.b", { href: `/api/mods/${m.id}/zip`, download: "" }, "Share") : null,
       h("button.b.quiet", { onclick: () => act(() => api("POST", `mods/${m.id}/folder`)) }, "Open folder"), m.builtin ? null : h("button.b.quiet.danger", { onclick: () => removeMod(m) }, "Remove")));
@@ -106,8 +107,8 @@ async function editInfo(id, info) {
   if (!ok) return false; const q = Object.fromEntries(Object.entries(f).map(([k, e]) => [k, e.value.trim()])); if (!(await act(() => api("PUT", `mods/${id}/info`, q), "Saved"))) return false; Object.assign(info, q, { name: q.name || info.name }); return true;
 }
 function modHead(id, info, status, extra) {
-  const title = h("h1", null, info.name);
-  return h("div.head", null, h("button.b.quiet", { onclick: () => go("mods"), "aria-label": "Back to my mods" }, "Back"), h("div.title", null, title, status), extra, h("button.b", { onclick: async () => { if (await editInfo(id, info)) title.textContent = info.name; } }, "Name and version"), h("a.b", { href: `/api/mods/${id}/zip`, download: "" }, "Share"));
+  const title = h("h1"); const draw = () => fill(title, info.name, info.version ? h("span.soft", null, "  Version " + info.version) : "", ""); draw();
+  return h("div.head", null, h("button.b.quiet", { onclick: () => go("mods"), "aria-label": "Back to my mods" }, "Back"), h("div.title", null, title, status), extra, h("button.b", { onclick: async () => { if (await editInfo(id, info)) draw(); } }, "Name and version"), h("a.b", { href: `/api/mods/${id}/zip`, download: "" }, "Share"));
 }
 
 function tweakPage(id, info) {
@@ -298,7 +299,7 @@ function setupPage() {
       g.found && !g.known ? step(g.list === "game" ? "ok" : "no", "Item list", g.list === "game" ? "Read from your version of the game." : `The built-in list is from the version of ${g.knownName}, and yours is a different one. The helper can read the list from your game: press the button, then open a world.`, h("button.b", { onclick: () => act(() => api("POST", "setup/list"), "Asked. Open a world in the game") }, g.list === "game" ? "Read it again" : "Read it from my game")) : ""),
       h("details", { open: !g.found }, h("summary", null, g.found ? "Use the game in another folder" : "Folder of the game"), h("div.row", { style: "margin-top:10px" }, path, h("button.b", { onclick: () => act(() => api("POST", "setup/game", { path: path.value }), "Found the game") }, "Use this folder"))),
       L.installed ? h("div.stack", null, h("h2", null, "Play without mods"), h("div.row", null, h("button.sw", { role: "switch", "aria-checked": String(!!L.off), "aria-label": "Play without mods", disabled: S.running, onclick: () => act(() => api("POST", "setup/off", { off: !L.off }), L.off ? "Mods are on again" : "The game now starts without any mods") }), h("p", null, S.running ? "Close the game to change this." : "Switches the mod loader off without removing anything. Good for checking whether a mod causes a problem."))) : "",
-      h("p.soft.small", null, `LOTL Mod Kit ${S.version}. An unofficial fan tool, not made by the game's developer. `, h("a", { href: "#", onclick: (e) => { e.preventDefault(); act(() => api("POST", "link", { url: "https://github.com/csdave420/Lay-OF-Land-SERVER" })); } }, "Its page on GitHub"), ". ", h("a", { href: "/licenses.txt", target: "_blank" }, "Free components it uses")));
+      h("p.soft.small", null, `LOTL Mod Kit ${S.version}. An unofficial fan tool, not made by the game's developer. `, h("a", { href: "#", onclick: (e) => { e.preventDefault(); act(() => api("POST", "link", { url: "https://github.com/csdave420/LOTLModKit" })); } }, "Its page on GitHub"), ". ", h("a", { href: "/licenses.txt", target: "_blank" }, "Free components it uses")));
   };
   update(); return { el, update };
 }
