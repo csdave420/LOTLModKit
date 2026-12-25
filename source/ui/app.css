@@ -13,6 +13,7 @@
 html, body { height: 100%; margin: 0; }
 body { font: 400 15px/1.45 "Overpass", system-ui, sans-serif; color: var(--ink); background: var(--page); display: grid; grid-template-columns: 216px minmax(0, 1fr); overflow: hidden; }
 h1 { font-size: 26px; font-weight: 800; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+h1 span { margin-left: 8px; font-size: 15px; font-weight: 400; letter-spacing: 0; }
 h2 { font-size: 17px; font-weight: 700; margin: 0; }
 h3 { font-size: 15px; font-weight: 700; margin: 0; }
 p { margin: 0; max-width: 70ch; }
@@ -28,7 +29,8 @@ code, .mono, button.b.mono { font-family: var(--mono); font-size: .93em; font-va
 nav { background: var(--sky); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .sky { padding: 20px 18px 34px; flex: none; }
 .sky b { display: block; font-size: 21px; font-weight: 800; line-height: 1.1; }
-.sky .where { display: flex; gap: 9px; align-items: center; margin-top: 16px; font-size: 13px; line-height: 1.25; color: var(--soft); min-height: 34px; }
+.sky .ver { margin-top: 4px; font-size: 13px; color: var(--soft); }
+.sky .where { display: flex; gap: 9px; align-items: center; margin-top: 12px; font-size: 13px; line-height: 1.25; color: var(--soft); min-height: 34px; }
 .sun { width: 16px; height: 16px; flex: none; background: light-dark(#a9b8bb, #43545b); }
 .sun.on { background: #f3b91d; box-shadow: 0 0 0 4px color-mix(in srgb, #f3b91d 28%, transparent); }
 .layer { appearance: none; border: 0; font: inherit; font-weight: 600; color: #fff; text-align: left; cursor: pointer; position: relative; padding: 25px 16px 13px 18px; margin-top: -13px; background: var(--c); width: 100%;
@@ -86,7 +88,7 @@ label.c { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .mods { display: grid; border-top: 1px solid var(--line); }
 .mod { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 13px 0 11px; border-bottom: 1px solid var(--line); }
 .mod h3 { font-size: 17px; }
-.mod h3 span { font-weight: 400; font-size: 14px; }
+.mod h3 span { margin-left: 6px; font-weight: 400; font-size: 14px; }
 .mod .off { opacity: .65; }
 .good { color: var(--turf); } .badt { color: var(--rust); } .warnt { color: var(--ochre); }
 

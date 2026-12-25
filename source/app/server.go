@@ -389,7 +389,7 @@ func (a *App) routes() http.Handler {
 		if err := body(r, &q); err != nil {
 			return nil, err
 		}
-		if q.URL != loaderURL && q.URL != "https://docs.ue4ss.com/" && !strings.HasPrefix(q.URL, "https://github.com/csdave420/Lay-OF-Land-SERVER") {
+		if q.URL != loaderURL && q.URL != "https://docs.ue4ss.com/" && q.URL != pageURL {
 			return nil, errors.New("unknown page")
 		}
 		return nil, openLink(q.URL)
