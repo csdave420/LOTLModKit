@@ -160,6 +160,28 @@ func keysOf(dir string) []string {
 	return out
 }
 
+// Mods from elsewhere have no info file, but most of them write their version at the top of main.lua:
+// local VERSION = "0.6.1", ModVersion = '1.2', -- Version: 1.2
+var verSet = regexp.MustCompile(`(?im)^[ \t]*(?:local[ \t]+)?(?:[a-z_]\w*\.)?_?(?:mod_?|script_?)?version_?[ \t]*=[ \t]*["']v?([0-9][0-9A-Za-z.+-]{0,19})["']`)
+var verNote = regexp.MustCompile(`(?im)^[ \t]*--[-\[ \t@]*(?:mod[ \t]+)?version[ \t]*[:= \t][ \t]*v?([0-9]+(?:\.[0-9A-Za-z+-]+){1,4})`)
+
+func versionIn(lua []byte) string {
+	if m := verSet.FindSubmatch(lua); m != nil {
+		return string(m[1])
+	}
+	if m := verNote.FindSubmatch(lua[:min(len(lua), 3000)]); m != nil {
+		return string(m[1])
+	}
+	return ""
+}
+func versionOf(dir string) string {
+	if i, err := readInfo(dir); err == nil {
+		return i.Version
+	}
+	d, _ := os.ReadFile(filepath.Join(dir, "Scripts", "main.lua"))
+	return versionIn(d)
+}
+
 func (g Game) started() map[string]bool { // the mods the loader started, from its log
 	r := map[string]bool{}
 	d, _ := os.ReadFile(g.log())
@@ -202,6 +224,8 @@ func (g Game) list(running bool) []map[string]any {
 			}
 		} else if !errors.Is(err, os.ErrNotExist) {
 			m["problem"] = err.Error()
+		} else {
+			m["version"] = versionOf(p)
 		}
 		if running {
 			m["restart"] = on && !started[id]
@@ -642,6 +666,8 @@ type Plan struct {
 type PlanMod struct {
 	ID      string `json:"id"`
 	Exists  bool   `json:"exists"`
+	Version string `json:"version"` // in the zip
+	Have    string `json:"have"`    // installed now
 	Program bool   `json:"program"`
 	Files   int    `json:"files"`
 }
@@ -671,7 +697,7 @@ func (g Game) plan(data []byte, zipName string) (*Plan, error) {
 	put := func(n, id, rest string) {
 		m := mods[id]
 		if m == nil {
-			m = &PlanMod{ID: id, Exists: isDir(filepath.Join(g.mods(), id))}
+			m = &PlanMod{ID: id, Exists: isDir(filepath.Join(g.mods(), id)), Have: versionOf(filepath.Join(g.mods(), id))}
 			mods[id] = m
 		}
 		m.Files++
@@ -752,6 +778,28 @@ func (g Game) plan(data []byte, zipName string) (*Plan, error) {
 				continue // we have our own copy
 			}
 			p.Skipped++
+		}
+	}
+	for _, f := range z.File {
+		to := strings.Split(p.files[strings.ReplaceAll(f.Name, `\`, "/")], "/")
+		if len(to) < 4 || mods[to[2]] == nil {
+			continue
+		}
+		m, rest := mods[to[2]], strings.ToLower(strings.Join(to[3:], "/"))
+		if rest != "modkit.json" && (rest != "scripts/main.lua" || m.Version != "") {
+			continue
+		}
+		r, err := f.Open()
+		if err != nil {
+			continue
+		}
+		d, _ := io.ReadAll(io.LimitReader(r, 4<<20))
+		r.Close()
+		var i Info
+		if rest != "modkit.json" {
+			m.Version = versionIn(d)
+		} else if json.Unmarshal(d, &i) == nil && i.Version != "" {
+			m.Version = clip(i.Version, 20)
 		}
 	}
 	for _, m := range mods {

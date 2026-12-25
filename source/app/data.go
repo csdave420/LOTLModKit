@@ -6,7 +6,8 @@ import (
 	"strings"
 )
 
-const version = "1.0"
+const version = "1.1"
+const pageURL = "https://github.com/csdave420/LOTLModKit"
 
 //go:embed data/catalog.json
 var catalogJSON []byte

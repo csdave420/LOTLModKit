@@ -1,6 +1,6 @@
 # Source code
 
-The code of LOTL Mod Kit 1.0.
+The code of LOTL Mod Kit 1.1.
 
 | Folder | What is in it |
 | --- | --- |
@@ -12,6 +12,6 @@ The code of LOTL Mod Kit 1.0.
 | `lua/templates` | The examples under "New mod". |
 
 ## Build it
-You need Go 1.27 and Node.js. Run `sh build.sh` in this folder. The result is identical to the `LOTLModKit.exe` in `builds/1.0`.
+You need Go 1.27 and Node.js. Run `sh build.sh` in this folder. The result is identical to the `LOTLModKit.exe` in `builds/1.1`.
 
 The lists in `app/data` are facts about the game version built on 22 December 2026. There are no files, pictures, sounds or code from the game in here.

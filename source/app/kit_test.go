@@ -261,3 +261,50 @@ func TestEveryBuiltInValueIsAllowed(t *testing.T) { // the game's own numbers mu
 		}
 	}
 }
+
+func TestVersions(t *testing.T) {
+	for lua, want := range map[string]string{
+		"-- Lay of the Land Multiplayer (test build 0.6.1)\n-- x\nlocal VERSION = \"0.6.1\"\n": "0.6.1",
+		"local VERSION = \"0.6.1\"\r\nprint(1)\r\n":                                            "0.6.1",
+		"local ModVersion = 'v2.0-beta'":                                                       "2.0-beta",
+		"  M.version = \"3\"":                                                                  "3",
+		"MOD_VERSION=\"1.2.3\"":                                                                "1.2.3",
+		"-- Version: 1.4\nprint(1)":                                                            "1.4",
+		"-- @version 0.9.1":                                                                    "0.9.1",
+		"-- needs UE4SS version 4.0.0":                                                         "",
+		"local GameVersion = \"5.8\"":                                                          "",
+		"local UE4SS_VERSION = \"4.0.0\"":                                                      "",
+		"local t = { version = \"1.0\" }":                                                      "",
+		"-- local VERSION = \"0.1\"":                                                           "",
+		"local version = getVersion()":                                                         "",
+		"local VERSION = \"<b>1</b>\"":                                                         "",
+		"":                                                                                     "",
+	} {
+		if got := versionIn([]byte(lua)); got != want {
+			t.Errorf("%q: %q, want %q", lua, got, want)
+		}
+	}
+	g := fake(t)
+	os.WriteFile(filepath.Join(g.mods(), "Other", "Scripts", "main.lua"), []byte("local VERSION = \"0.6.0\"\n"), 0o644)
+	p, err := g.plan(mkzip(t, map[string]string{"ue4ss/Mods/Other/Scripts/main.lua": "local VERSION = \"0.6.1\"", "ue4ss/Mods/Mine/Scripts/main.lua": "local VERSION = \"9\"", "ue4ss/Mods/Mine/modkit.json": `{"name":"Mine","version":"1.5"}`, "ue4ss/Mods/None/Scripts/main.lua": "x"}), "a.zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := ""
+	for _, m := range p.Mods {
+		s += m.ID + "=" + m.Version + "/" + m.Have + " "
+	}
+	if s != "Mine=1.5/ None=/ Other=0.6.1/0.6.0 " {
+		t.Error(s)
+	}
+	for _, step := range []string{"0.6.0", "0.6.1"} {
+		for _, m := range g.list(false) {
+			if m["id"] == "Other" && m["version"] != step {
+				t.Error("list shows", m["version"], "not", step)
+			}
+		}
+		if step == "0.6.0" && g.install(p) != nil {
+			t.Error("install")
+		}
+	}
+}
