@@ -2,6 +2,28 @@
 
 Newest version first. All versions are kept in the [builds](builds) folder.
 
+## 1.1 (25 December 2026)
+
+**Works with:** the same as 1.0. The helper hasn't changed, so you don't need to install it again.
+
+### New
+- **My mods** shows the version of every mod, also of mods that weren't made with the Mod Kit, such as the multiplayer mod. It is read from the mod's own script. A mod that doesn't say its version shows none.
+- The page of your own mod shows its version next to the name.
+- "Install a zip" shows which version is in the zip and which one you have now.
+- The Mod Kit shows its own version at the top left.
+
+### Changed
+- "Its page on GitHub" opens the Mod Kit's own repository.
+
+### Update
+Close the Mod Kit and replace `LOTLModKit.exe` with the new one. Your mods stay as they are.
+
+### Files
+| File | SHA-256 |
+| --- | --- |
+| [LOTLModKit-1.1.zip](builds/1.1/LOTLModKit-1.1.zip) | `4351c0148f54bc5baa2ba1bbe8b4f836a1650ac143f0fe637ebbd6b14dcc1e11` |
+| LOTLModKit.exe (inside the zip) | `4978c4f6d881a0a6c8c1c72377ef753de6bf775d634faa4f1a5e3c8cb12826a9` |
+
 ## 1.0 (24 December 2026)
 
 First version. Test build.
