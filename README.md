@@ -2,9 +2,9 @@
 
 A Windows program for making, testing and sharing mods for the game [Lay of the Land](https://store.steampowered.com/app/2776090). You don't need to know how to code to start. This is an unofficial fan tool, not made or supported by the game's developer.
 
-**[Download LOTLModKit-1.0.zip](https://github.com/csdave420/LOTLModKit/raw/main/builds/1.0/LOTLModKit-1.0.zip)** · [Patch notes](CHANGELOG.md) · [Source code](source)
+**[Download LOTLModKit-1.1.zip](https://github.com/csdave420/LOTLModKit/raw/main/builds/1.1/LOTLModKit-1.1.zip)** · [Patch notes](CHANGELOG.md) · [Source code](source)
 
-**This is a first test build.** It was tested with a stand-in for the game, not in the real game yet. Back up your saves before you use it: copy the folder `%LOCALAPPDATA%\LayOfTheLand\Saved\SaveGames`.
+**This is a test build.** It was tested with a stand-in for the game, not in the real game yet. Back up your saves before you use it: copy the folder `%LOCALAPPDATA%\LayOfTheLand\Saved\SaveGames`.
 
 ![Changing the damage and speed of the Copper Sword](images/change-values.png)
 
@@ -13,7 +13,7 @@ A Windows program for making, testing and sharing mods for the game [Lay of the 
 - **Write scripts:** six Lua examples to start from, and simple commands such as `lotl.give("Rope", 5)`. "Save and reload" loads your change into the running game.
 - **Look things up:** every item and creature with its values, and the names of the game's classes and functions.
 - **Test live:** give yourself items, make creatures appear, change the time of day.
-- **Share:** pack a mod as a zip, install other people's zips, and turn mods on and off. Others don't need the Mod Kit to play your mod.
+- **Share:** pack a mod as a zip, install other people's zips, turn mods on and off, and see which version you have. Others don't need the Mod Kit to play your mod.
 
 It can't change names, pictures, sounds or models yet. The game's own files are never changed.
 
