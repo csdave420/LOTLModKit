@@ -1,0 +1,11 @@
+# The game's own files do not belong here
+LayOfTheLand*.exe
+*.pak
+*.ucas
+*.utoc
+
+# Left over from building
+source/LOTLModKit.exe
+source/ui/node_modules/
+source/app/ui/
+source/app/lua/
