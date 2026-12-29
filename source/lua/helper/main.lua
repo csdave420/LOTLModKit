@@ -2,7 +2,7 @@
 -- It runs what you try on the Mod Kit's "Live game" page, reloads mods, and reads the item list from your game.
 -- It only talks to the Mod Kit through files in its own "io" folder. Delete this mod folder to remove it.
 local lotl = require("lotl")
-local VERSION = "1.0"
+local VERSION = "1.1"
 local IO = lotl.folder .. "io/"
 
 local function read(path) local f = io.open(path, "rb"); if not f then return nil end; local d = f:read("a"); f:close(); return d end

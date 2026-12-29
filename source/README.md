@@ -2,7 +2,7 @@
 
 The multiplayer mod and the server are in [their own repository](https://github.com/csdave420/Lay-OF-Land-SERVER).
 
-The code of Mod Kit version 1.1.
+The code of Mod Kit version 1.1.1.
 
 | Folder or file | What it does |
 | --- | --- |
@@ -20,6 +20,6 @@ You need Go 1.27 and Node.js. Run this command in this folder, on Linux, macOS o
 sh build.sh
 ```
 
-The result is identical to the `LOTLModKit.exe` in `builds/1.1`.
+The result is identical to the `LOTLModKit.exe` in `builds/1.1.1`.
 
 The lists in `app/data` are facts about the game version built on 22 December 2026. There are no files, pictures, sounds or code from the game in here.
