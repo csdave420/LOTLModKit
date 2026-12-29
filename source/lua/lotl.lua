@@ -1,11 +1,11 @@
--- lotl.lua: helper for Lay of the Land mods, version 1.0
+-- lotl.lua: helper for Lay of the Land mods, version 1.1
 -- Written by LOTL Mod Kit. Your mod has its own copy, so it also works on PCs without the Mod Kit.
 -- Don't edit this file: the Mod Kit replaces it when there is a newer one. Write your mod in main.lua.
 --
 -- Positions are tables: { X = , Y = , Z = }. 100 is one metre.
 -- "player" can be left out everywhere: it then means the first player.
 
-local lotl = { version = "1.0" }
+local lotl = { version = "1.1" }
 local DIR = LOTL_MODDIR or (debug.getinfo(1, "S").source:gsub("^@", ""):gsub("[/\\][Ss]cripts[/\\][^/\\]+$", "") .. "/")
 local NAME = LOTL_MODNAME or DIR:match("([^/\\]+)[/\\]$") or "Mod"
 lotl.folder, lotl.name = DIR, NAME
@@ -37,9 +37,24 @@ local function static(path)                                                -- an
     return o
 end
 lotl.find = static
+-- For handing a table to the game, such as { ItemID = 4, ItemStack = 1 }: adds every name the way the game writes it. The game keeps one spelling
+-- per name for the whole program and calls this one "ItemId". UE4SS leaves out what it can't find, without an error, so the item would arrive as number 0.
+local spelling = {}
+local function spell(t)
+    local r = {}
+    for k, v in pairs(t) do
+        if type(v) == "table" then v = spell(v) end; r[k] = v
+        if type(k) == "string" then
+            if spelling[k] == nil then local done, s = pcall(function() return FName(k):ToString() end); spelling[k] = done and type(s) == "string" and s:lower() == k:lower() and s or k:gsub("ID$", "Id") end
+            r[spelling[k]] = v
+        end
+    end
+    return r
+end
+lotl.spell = spell
 local cached, cachedAt = nil, -1
 function lotl.game()
-    if os.clock() - cachedAt > 0.2 or not ok(cached) then cached, cachedAt = FindFirstOf("MainGameMode"), os.clock() end
+    if os.clock() - cachedAt > 1 or not ok(cached) then cached, cachedAt = FindFirstOf("MainGameMode"), os.clock() end
     return ok(cached) and cached or nil
 end
 local function need(o, what) if not o then error((what or "this") .. " needs a loaded world", 3) end; return o end
@@ -141,18 +156,21 @@ function lotl.count(item, player)
     for i = 0, size - 1 do if inv:IsInventorySlotEmpty(i) == false and inv:GetItemID(i) == id then n = n + inv:GetItemStack(i) end end
     return n
 end
--- gives items. Returns how many fitted in.
-function lotl.give(item, count, player)
+-- gives items. Returns how many fitted in. Set quiet to true for no message on the screen.
+function lotl.give(item, count, player, quiet)
     local p, id = need(player or lotl.player(), "lotl.give"), lotl.itemId(item); local data = lotl.item(id)
     if not data then error("there is no item with ID " .. id, 2) end
     local left, max, given = math.max(1, math.floor(count or 1)), math.max(1, data.MaxItemStack), 0
+    local inv, size = slots(p); local top = math.min(inv.MaxSlotIndex, size - 1)
+    local function room(i) if inv:IsInventorySlotEmpty(i) == false and inv:GetItemID(i) == id then local n = max - inv:GetItemStack(i); return n > 0 and n end end
     while left > 0 do
-        local n = math.min(left, max); local before = lotl.count(id, p)
-        p.Inventory:AddItemToInventory({ ItemID = id, ItemStack = n, Durability = data.MaxDurability }, false, 0)
+        local n = room(top); for i = 0, n and -1 or top - 1 do n = room(i); if n then break end end      -- the stack that the game adds to. It refuses more than fits there when no slot is free
+        n = math.min(left, n or max); local before = lotl.count(id, p)
+        inv:AddItemToInventory(spell({ ItemID = id, ItemStack = n, Durability = data.MaxDurability }), false, 0)
         local got = lotl.count(id, p) - before; given, left = given + got, left - n
         if got < n then break end                                           -- full
     end
-    if given > 0 then p:AddItemPickupNotification(id, given) end
+    if given > 0 and not quiet then p:AddItemPickupNotification(id, given) end
     return given
 end
 -- takes items away. Returns how many it took.

@@ -2,6 +2,32 @@
 
 Newest version first. All builds are kept in the [builds](builds) folder. The multiplayer mod and the server are in [their own repository](https://github.com/csdave420/Lay-OF-Land-SERVER).
 
+## Mod Kit 1.1.1 (28 December 2026)
+
+Test build. **Giving items works in the real game now.** Everyone who makes mods should update.
+
+**Works with:** the same as 1.1. The helper is new, so update it too.
+
+### Fixed
+- **Giving yourself items** under "Live game", and `lotl.give` in scripts. The item number got lost on the way, so the item never arrived.
+- **A nearly full bag:** `lotl.give` gave nothing if only part of the amount fitted. Now you get as many as fit.
+
+### New
+- `lotl.give(item, count, player, true)` gives items without a message on the screen.
+- `lotl.spell(table)` prepares a table for the game's own functions, with every name written the way the game writes it.
+
+### Good to know
+- **What was wrong:** the game writes the name `ItemID` as `ItemId`. UE4SS only finds names with exactly the same capitals and gives no error.
+- **How sure this is:** the [Menu Crafting](https://github.com/csdave420/LOTLMenuCrafting) mod uses the same commands, and items made with it arrive in the real game. The Mod Kit itself was tested with a stand-in for the game that now treats names the same way.
+- **Updating:** replace `LOTLModKit.exe`, click "Update" at **Helper** in **Set up**, and restart the game. Then click "Update commands" at your own script mods in **My mods**.
+- **Mods you already shared** keep the old commands. If one gives items, update it and share it again.
+
+### Files
+| File | SHA-256 |
+| --- | --- |
+| [LOTLModKit-1.1.1.zip](builds/1.1.1/LOTLModKit-1.1.1.zip) | `eed752d7f591f7f4328f9b2d082c69647506a6a1082f60b6ba4e2b0a43706361` |
+| LOTLModKit.exe (inside the zip) | `11073c5ded91a687153d29060c36c28ac213e81c3bbe38cd4e51c87cfc6ae628` |
+
 ## Mod Kit 1.1 (25 December 2026)
 
 Test build. **You can now see which version of a mod you have.**
